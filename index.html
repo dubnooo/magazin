@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Різдвяний магазин 2025 — Готовий до продажу</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<style>
+:root {
+  --green: #0f5132;
+  --pink: #d63384;
+  --gold: #ffc107;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #051c0f, #0f5132);
+  color: #fff;
+  min-height: 100vh;
+}
+header {
+  text-align:center;
+  padding:70px 20px 50px;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(10px);
+}
+header h1 { font-size:3.6rem; font-weight:900; text-shadow:0 5px 20px #000; }
+.cart-icon {
+  position:fixed; top:20px; right:30px; width:70px; height:70px;
+  background:#d63384; color:white; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:32px;
+  cursor:pointer; z-index:9999; box-shadow:0 10px 30px rgba(0,0,0,0.6);
+  transition:0.3s;
+}
+.cart-icon:hover { transform:scale(1.15); }
+.cart-count {
+  position:absolute; top:-8px; right:-8px; background:#ffc107;
+  color:#000; width:32px; height:32px; border-radius:50%;
+  font-weight:bold; font-size:18px; display:flex; align-items:center; justify-content:center;
+}
+.filters { text-align:center; padding:30px 0; }
+.filter-btn {
+  padding:14px 32px; margin:6px; border:none; border-radius:50px;
+  background:rgba(255,255,255,0.15); color:white; font-weight:bold;
+  cursor:pointer; transition:0.3s; backdrop-filter:blur(5px);
+}
+.filter-btn.active, .filter-btn:hover { background:#ffc107; color:#000; transform:scale(1.05); }
+.container { max-width:1500px; margin:0 auto; padding:0 20px 100px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:32px; }
+.card {
+  background:white; color:#212529; border-radius:22px; overflow:hidden;
+  box-shadow:0 15px 40px rgba(0,0,0,0.4); transition:0.5s; cursor:pointer;
+}
+.card:hover { transform:translateY(-20px); box-shadow:0 30px 60px rgba(0,0,0,0.5); }
+.img { height:340px; background-size:cover; background-position:center; position:relative; }
+.badge {
+  position:absolute; top:18px; left:18px; background:#dc3545; color:white;
+  padding:10px 20px; border-radius:30px; font-weight:bold; font-size:15px;
+}
+.info { padding:22px; }
+.title {
+  font-size:18px; font-weight:700; margin-bottom:10px;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.rating { color:#ffc107; font-size:21px; margin-bottom:10px; }
+.price { font-size:29px; font-weight:900; color:#d63384; }
+.old-price { font-size:19px; color:#999; text-decoration:line-through; margin-left:12px; }
+.discount { background:#d63384; color:white; padding:6px 14px; border-radius:10px; margin-left:12px; }
+
+/* Модальне вікно */
+.modal {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9);
+  align-items:center; justify-content:center; z-index:10000; padding:20px;
+}
+.modal-content {
+  background:white; color:#212529; border-radius:26px; width:100%;
+  max-width:950px; max-height:92vh; overflow-y:auto; box-shadow:0 30px 80px rgba(0,0,0,0.7);
+}
+.modal-header {
+  background:var(--green); color:white; padding:28px 35px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.modal-header h2 { font-size:28px; }
+.modal-close { background:none; border:none; color:white; font-size:40px; cursor:pointer; }
+.modal-body { padding:35px; display:grid; grid-template-columns:1fr 1fr; gap:40px; }
+@media (max-width:768px) { .modal-body { grid-template-columns:1fr; } }
+.modal-img { width:100%; height:480px; object-fit:cover; border-radius:18px; }
+.specs, .reviews {
+  background:#f8f9fa; padding:28px; border-radius:18px; line-height:1.8; font-size:16px;
+}
+.add-to-cart-btn {
+  width:100%; padding:20px; background:#d63384; color:white; border:none;
+  border-radius:50px; font-size:22px; font-weight:bold; cursor:pointer; margin-top:25px;
+  transition:0.3s;
+}
+.add-to-cart-btn:hover { background:#b0286b; transform:scale(1.02); }
+
+/* Кошик */
+.cart-modal {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,0.95);
+  z-index:20000; padding:40px; align-items:flex-start; justify-content:center;
+}
+.cart-content {
+  background:white; color:#212529; border-radius:26px; padding:40px;
+  width:100%; max-width:650px; max-height:88vh; overflow-y:auto;
+}
+.cart-item {
+  display:flex; justify-content:space-between; padding:18px 0;
+  border-bottom:1px solid #eee; font-size:19px;
+}
+.cart-item button {
+  background:#dc3545; color:white; border:none; width:36px; height:36px;
+  border-radius:50%; cursor:pointer; font-size:18px;
+}
+.total-price {
+  font-size:32px; font-weight:900; text-align:right; margin:35px 0 25px; color:#d63384;
+}
+.checkout-btn {
+  width:100%; padding:20px; background:#0f5132; color:white; border:none;
+  border-radius:50px; font-size:22px; font-weight:bold; cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Різдвяний магазин 2025</h1>
+  <p>Ялинки • Гірлянди • Прикраси • Святковий декор</p>
+</header>
+
+<div class="cart-icon" onclick="toggleCart()">
+  <i class="fas fa-shopping-cart"></i>
+  <div class="cart-count" id="cartCount">0</div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" data-cat="all">Всі товари</button>
+  <button class="filter-btn" data-cat="tree">Ялинки</button>
+  <button class="filter-btn" data-cat="lights">Гірлянди</button>
+  <button class="filter-btn" data-cat="decor">Прикраси</button>
+  <button class="filter-btn" data-cat="other">Інше</button>
+</div>
+
+<div class="container">
+  <div class="grid" id="products"></div>
+</div>
+
+<!-- Модалка товару -->
+<div class="modal" id="productModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle"></h2>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <img id="modalImg" class="modal-img" src="" alt="Товар">
+      <div>
+        <div class="specs" id="modalSpecs"></div>
+        <div class="reviews" id="modalReviews"></div>
+        <button class="add-to-cart-btn" onclick="addToCart(currentProduct)">
+          Додати в кошик — <span id="modalPrice"></span> ₴
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Кошик -->
+<div class="cart-modal" id="cartModal">
+  <div class="cart-content">
+    <h2 style="text-align:center;margin-bottom:30px;">Кошик (<span id="cartItemsCount">0</span>)</h2>
+    <div id="cartItems"></div>
+    <div class="total-price">Разом: <span id="cartTotal">0</span> ₴</div>
+    <button class="checkout-btn" onclick="alert('Дякуємо за замовлення! Скоро з вами зв’яжемося')">
+      Оформити замовлення
+    </button>
+    <button style="width:100%;margin-top:15px;padding:16px;background:#666;color:white;border:none;border-radius:50px;" onclick="toggleCart()">
+      Продовжити покупки
+    </button>
+  </div>
+</div>
+
+<script>
+// 30 ТОВАРІВ З 100% РОБОЧИМИ CDN-ПОСИЛАННЯМИ НА КАРТИНКИ
+const products = [
+  {id:1, cat:"tree", title:"Ялинка Королівська 210 см", img:"https://zelenasadyba.com.ua/wp-content/uploads/2019/12/novorichna-yalinka-idei-oformlennya-45.jpg", price:6990, old:9990, badge:"NEW", stars:"★★★★★", rating:"4.9 (1400)", specs:"• Висота: 210 см<br>• Пишна преміум-ялинка<br>• З шишками та ягодами<br>• Металева підставка", reviews:"Найкраща ялинка за всі роки! Дуже реалістична! ★★★★★"},
+  {id:2, cat:"tree", title:"Ялинка засніжена Скандинавська 180 см", img:"https://yalina.com.ua/image/cache/catalog/elka2025/koval-snig2-1200x1-watermark.jpg", price:5290, stars:"★★★★☆", rating:"4.7 (892)", specs:"• Ефект снігу<br>• 1200 гілок", reviews:"Дуже реалістично виглядає! ★★★★☆"},
+  {id:3, cat:"tree", title:"Ялинка лита Альпійська 240 см", img:"https://images.prom.ua/5068663200_w640_h640_5068663200.jpg", price:12490, old:14990, badge:"-16%", stars:"★★★★★", rating:"5.0 (543)", specs:"• 100% лиття<br>• 8 років гарантії", reviews:"Королева ялинок! ★★★★★"},
+  {id:4, cat:"tree", title:"Міні ялинка в горщику з LED 90 см", img:"https://img.joomcdn.net/cea36c7fe52fd54733bf54132eec08dff67ea41b_1024_1024.jpeg", price:1990, stars:"★★★★☆", rating:"4.6 (2100)", specs:"• 100 LED лампочок<br>• На батарейках", reviews:"Дуже мила на стіл! ★★★★☆"},
+  {id:5, cat:"lights", title:"Гірлянда 1000 LED тепле світло 50 м", img:"https://new-year.in.ua/image/cache/catalog/girlianda-rosa/rosa-100m-zelenyi-drit/tb/tb1-1000x1000.png", price:2190, old:2990, badge:"ХІТ", stars:"★★★★★", rating:"4.9 (3100)", specs:"• 1000 LED<br>• 8 режимів<br>• Вулична", reviews:"Світить казково! ★★★★★"},
+  {id:6, cat:"lights", title:"Гірлянда-штора 3×3 м 600 LED", img:"https://220-v.com.ua/wp-content/uploads/2025/11/39496_1.jpg", price:1490, stars:"★★★★★", rating:"5.0 (2800)", specs:"• Холодне світло<br>• 600 LED", reviews:"Дуже красиво на вікні!"},
+  {id:7, cat:"lights", title:"Гірлянда мідний дріт 10 м", img:"https://on-device.com.ua/content/images/43/536x536l50nn0/90381987416560.jpg", price:399, stars:"★★★★☆", rating:"4.5 (1800)", specs:"• На батарейках<br>• Гнучка", reviews:"Ідеально для декору!"},
+  {id:8, cat:"lights", title:"Світлодіодний олень 120 см", img:"https://cdn.27.ua/799/8f/37/6655799_1.jpeg", price:4990, old:6500, badge:"-23%", stars:"★★★★★", rating:"4.8 (987)", specs:"• Для вулиці<br>• 300 LED", reviews:"Вау-ефект на подвір'ї!"},
+  {id:9, cat:"decor", title:"Набір куль 36 шт червоні", img:"https://xatynka.ua/image/catalog/6307338412-kuli-na-yalinku.jpg", price:1799, stars:"★★★★★", rating:"4.9 (3400)", specs:"• Скло + пластик<br>• 36 шт", reviews:"Елегантно та стильно!"},
+  {id:10, cat:"decor", title:"Верхівка Зірка з LED 25 см", img:"https://cdn.27.ua/sc--media--prod/default/82/03/37/82033789-eccd-4ab2-bade-25f32a8a5772.jpg", price:690, stars:"★★★★☆", rating:"4.7 (1200)", specs:"• LED підсвітка<br>• 25 см", reviews:"Сяє як справжня зірка!"},
+  {id:11, cat:"decor", title:"Бант оксамитовий червоний 1 шт", img:"https://cdn.27.ua/sc--media--prod/default/d0/af/82/d0af821a-bac9-4574-a7c5-769c55b8d9af.png", price:890, stars:"★★★★☆", rating:"4.6 (890)", specs:"• Оксамит<br>• Великий розмір", reviews:"Дуже святково!"},
+  {id:12, cat:"other", title:"Різдвяний вінок на двері 50 см", img:"https://krasapoukr.com.ua/wp-content/uploads/2024/11/B7FA99AA-96F1-4C03-8E50-97EB47651F57.jpeg", price:1490, old:2200, badge:"-32%", stars:"★★★★★", rating:"4.9 (2100)", specs:"• З шишками та ягодами", reviews:"Гості в захваті!"},
+  {id:13, cat:"other", title:"Проектор Снігопад для дому", img:"https://img.joomcdn.net/7a76e5746196efb06cf0825f69b81ff6016eca5f_original.jpeg", price:2990, stars:"★★★★☆", rating:"4.6 (1300)", specs:"• LED проектор<br>• Ефект снігопаду", reviews:"Казка в домі!"},
+  {id:14, cat:"other", title:"Адвент-календар дерев'яний з LED", img:"https://www.svit-lamp.ua/brilagi-svitlodiodnii-advent-%D0%BAalendar-led-2xaa-sosna-img-sl1342-fd-3.jpg", price:3490, badge:"ЛІМІТ", stars:"★★★★★", rating:"5.0 (1900)", specs:"• Дерево + LED<br>• 24 віконця", reviews:"Діти в захваті!"},
+  {id:15, cat:"tree", title:"Ялинка настільна 60 см з прикрасами", img:"https://zelena.ua/storage/37770/31DURB60.jpg", price:990, stars:"★★★★☆", rating:"4.5 (1800)", specs:"• Готова до використання", reviews:"Ідеально на стіл!"},
+  {id:16, cat:"lights", title:"Гірлянда Метеоритний дощ 8 трубок", img:"https://vamplaza.com.ua/image/cache/data/712b5881/sm/ms/8-trubok-meteoritniy-dosch-svitlodiodni-likhtari_arr3cw0aaiqpiaz8.jpg", price:1890, stars:"★★★★★", rating:"4.9 (2900)", specs:"• Ефект падіння", reviews:"Неймовірно красиво!"},
+  {id:17, cat:"decor", title:"Скляні іграшки ручної роботи 15 шт", img:"https://images.prom.ua/6390599140_w640_h640_6390599140.jpg", price:3990, badge:"ЛЮКС", stars:"★★★★★", rating:"5.0 (765)", specs:"• Ручна робота", reviews:"Шедевр!"},
+  {id:18, cat:"other", title:"Свічки ароматичні Різдво набір 6 шт", img:"https://aromaburo.ua/content/images/19/800x800l80mc0/42774873753511.jpg", price:790, stars:"★★★★☆", rating:"4.7 (678)", specs:"• Аромат хвої та кориці", reviews:"Атмосфера свята!"},
+  {id:19, cat:"other", title:"Плед з оленями 200×150 см", img:"https://images.prom.ua/6243342005_w640_h640_novogodnij-stilnyj-flisovyj.jpg", price:1290, stars:"★★★★☆", rating:"4.6 (987)", specs:"• М'який фліс", reviews:"Затишок гарантовано!"},
+  {id:20, cat:"tree", title:"Ялинка біла засніжена 150 см", img:"https://images.prom.ua/3461001137_w640_h640_3461001137.jpg", price:4590, old:5990, badge:"-23%", stars:"★★★★★", rating:"4.8 (1200)", specs:"• Ефект снігу", reviews:"Як у казці!"},
+  {id:21, cat:"lights", title:"Гірлянда 300 LED RGB з пультом", img:"https://cdn.27.ua/sc--media--prod/default/4c/45/36/4c4536c1-b84f-4d02-8b8c-be75b47dc75b.jpg", price:1190, stars:"★★★★★", rating:"4.9 (2500)", specs:"• Зміна кольорів", reviews:"Супер!"},
+  {id:22, cat:"decor", title:"Набір прикрас Санта, олень та сніговик", img:"https://content.rozetka.com.ua/goods/images/big/64781704.jpg", price:1250, stars:"★★★★★", rating:"4.8 (1100)", specs:"• Набір 12 шт", reviews:"Дуже милі!"},
+  {id:23, cat:"other", title:"Санки декоративні дерев'яні 80 см", img:"https://decorize.com.ua/image/catalog/2020/08.2020/DSC_1236.JPG", price:2850, stars:"★★★★★", rating:"4.9 (800)", specs:"• Для фотозони", reviews:"Хіт фото!"},
+  {id:24, cat:"tree", title:"Ялинка класична зелена 180 см", img:"https://www.elka.biz.ua/image/cache/catalog/easyphoto/362/iskusstvenaya-elka-venetsianskaya-litaya-zelenaya-180-sm-lita-zelena-yalinka-1-1000x1000.jpg", price:3990, stars:"★★★★☆", rating:"4.7 (1500)", specs:"• Класична форма", reviews:"Традиція!"},
+  {id:25, cat:"lights", title:"Гірлянда вулична 20 м 400 LED", img:"https://cdn.27.ua/sc--media--prod/default/82/bc/29/82bc2938-4c03-4fd9-ab59-454f714c2fb1.jpg", price:1790, old:2390, stars:"★★★★★", rating:"4.8 (2200)", specs:"• Водонепроникна", reviews:"Надійно!"},
+  {id:26, cat:"decor", title:"Набір ялинкових іграшок сині 80 шт", img:"https://new-year.in.ua/image/cache/catalog/nabory-na-yalynku-kvadrat/1-blisk/3/_DSF6172-1000x1000.jpg", price:1590, stars:"★★★★★", rating:"4.9 (1800)", specs:"• Синьо-сріблястий стиль", reviews:"Елегантно!"},
+  {id:27, cat:"other", title:"Різдвяна скатертина 150×220 см", img:"https://podarokbabushke.com/image/cache/catalog/0866/novorichnaskatertuna2%20copy-600x600.jpg", price:990, stars:"★★★★☆", rating:"4.6 (700)", specs:"• З вишивкою", reviews:"Святковий стіл!"},
+  {id:28, cat:"other", title:"Набір серветок з вишивкою 12 шт", img:"https://img.kwcdn.com/product/fancy/edd13508-b061-47f0-9afd-32abb2bd36a7.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp", price:690, stars:"★★★★☆", rating:"4.5 (600)", specs:"• Бавовна", reviews:"Дуже красиво!"},
+  {id:29, cat:"lights", title:"Світлодіодна сніжинка 60 см", img:"https://cdn.27.ua/original/33/e4/3224548_1.jpeg", price:2190, stars:"★★★★★", rating:"4.9 (1400)", specs:"• Для вікна чи фасаду", reviews:"Чарівно!"},
+  {id:30, cat:"other", title:"Подарунковий набір свічок + підсвічник", img:"https://lirodesign.com.ua/media/products_import/1744142267/4188550526_podsvechnik-na-3.jpg", price:1490, badge:"ПОДАРУНОК", stars:"★★★★★", rating:"5.0 (1200)", specs:"• 6 свічок + підсвічник", reviews:"Ідеальний подарунок!"}
+];
+
+let cart = [];
+let currentProduct = null;
+
+function renderProducts() {
+  const grid = document.getElementById('products');
+  if (!grid) return;
+  grid.innerHTML = '';
+  products.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.cat = p.cat;
+    card.onclick = () => openModal(p);
+    card.innerHTML = `
+      <div class="img" style="background-image:url('${p.img}')">
+        ${p.badge ? `<div class="badge">${p.badge}</div>` : ''}
+      </div>
+      <div class="info">
+        <div class="title">${p.title}</div>
+        <div class="rating">${p.stars} ${p.rating}</div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+          <span class="price">${p.price.toLocaleString()} ₴</span>
+          ${p.old ? `<span class="old-price">${p.old.toLocaleString()} ₴</span>` : ''}
+          ${p.badge && p.badge.includes('%') ? `<span class="discount">${p.badge}</span>` : ''}
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openModal(p) {
+  currentProduct = p;
+  const modal = document.getElementById('productModal');
+  if (!modal) return;
+  document.getElementById('modalTitle').textContent = p.title;
+  document.getElementById('modalImg').src = p.img;
+  document.getElementById('modalSpecs').innerHTML = p.specs || 'Технічні характеристики незабаром';
+  document.getElementById('modalReviews').innerHTML = p.reviews || 'Відгуки скоро з’являться';
+  document.getElementById('modalPrice').textContent = p.price.toLocaleString();
+  modal.style.display = 'flex';
+}
+
+function closeModal() {
+  const modal = document.getElementById('productModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function addToCart(product) {
+  cart.push(product);
+  const cartCount = document.getElementById('cartCount');
+  const cartItemsCount = document.getElementById('cartItemsCount');
+  if (cartCount && cartItemsCount) {
+    cartCount.textContent = cart.length;
+    cartItemsCount.textContent = cart.length;
+  }
+  alert('Додано в кошик: ' + product.title);
+}
+
+function toggleCart() {
+  const cartModal = document.getElementById('cartModal');
+  if (!cartModal) return;
+  cartModal.style.display = (cartModal.style.display === 'flex' || cartModal.style.display === 'block') ? 'none' : 'flex';
+  renderCart();
+}
+
+function renderCart() {
+  const items = document.getElementById('cartItems');
+  if (!items) return;
+  items.innerHTML = '';
+  let total = 0;
+  cart.forEach((item, i) => {
+    total += item.price;
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.innerHTML = `
+      <span>${item.title}</span>
+      <span>${item.price.toLocaleString()} ₴ <button onclick="event.stopPropagation(); removeFromCart(${i})">×</button></span>
+    `;
+    items.appendChild(div);
+  });
+  const cartTotal = document.getElementById('cartTotal');
+  if (cartTotal) cartTotal.textContent = total.toLocaleString();
+}
+
+function removeFromCart(i) {
+  cart.splice(i, 1);
+  const cartCount = document.getElementById('cartCount');
+  const cartItemsCount = document.getElementById('cartItemsCount');
+  if (cartCount && cartItemsCount) {
+    cartCount.textContent = cart.length;
+    cartItemsCount.textContent = cart.length;
+  }
+  renderCart();
+}
+
+// Фільтри
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat = btn.dataset.cat;
+    document.querySelectorAll('.card').forEach(card => {
+      card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'block' : 'none';
+    });
+  };
+});
+
+// Запускаємо рендеринг
+document.addEventListener('DOMContentLoaded', renderProducts);
+</script>
+</body>
+</html>
